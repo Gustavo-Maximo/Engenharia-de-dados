@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Academy Data Engineering — Quiz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --aws-orange: #FF9900;
+    --aws-dark: #131F2E;
+    --aws-mid: #1A2B3C;
+    --aws-card: #1E3348;
+    --aws-border: #2A4A6A;
+    --aws-text: #E8EDF2;
+    --aws-muted: #7A9BB5;
+    --correct: #2ECC71;
+    --wrong: #E74C3C;
+    --correct-bg: rgba(46,204,113,0.12);
+    --wrong-bg: rgba(231,76,60,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--aws-dark);
+    color: var(--aws-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--aws-mid);
+    border-bottom: 2px solid var(--aws-orange);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-badge {
+    background: var(--aws-orange);
+    color: var(--aws-dark);
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+  header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--aws-text);
+    letter-spacing: 0.01em;
+  }
+  header span.sub {
+    font-size: 12px;
+    color: var(--aws-muted);
+    margin-left: 4px;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px;
+  }
+
+  #screen-home { max-width: 780px; width: 100%; }
+  .home-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--aws-orange);
+    margin-bottom: 6px;
+  }
+  .home-sub { font-size: 13px; color: var(--aws-muted); margin-bottom: 32px; }
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .module-card {
+    background: var(--aws-card);
+    border: 1px solid var(--aws-border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: border-color .18s, transform .15s, background .18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .module-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--aws-orange);
+    opacity: 0;
+    transition: opacity .18s;
+  }
+  .module-card:hover { border-color: var(--aws-orange); background: #223348; transform: translateY(-2px); }
+  .module-card:hover::before { opacity: 1; }
+  .module-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--aws-orange);
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+  .module-name { font-size: 13px; font-weight: 600; color: var(--aws-text); margin-bottom: 4px; }
+  .module-count { font-size: 12px; color: var(--aws-muted); }
+  .btn-all {
+    margin-top: 20px;
+    width: 100%;
+    background: var(--aws-orange);
+    color: var(--aws-dark);
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: opacity .15s;
+  }
+  .btn-all:hover { opacity: .88; }
+
+  #screen-quiz { max-width: 700px; width: 100%; display: none; flex-direction: column; gap: 20px; }
+
+  .quiz-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .quiz-module-label { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--aws-orange); font-weight: 700; letter-spacing: 0.06em; }
+  .quiz-progress-text { font-size: 12px; color: var(--aws-muted); }
+  .quiz-score-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--aws-dark);
+    background: var(--aws-orange);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .progress-bar-track { height: 4px; background: var(--aws-border); border-radius: 2px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--aws-orange); border-radius: 2px; transition: width .35s ease; }
+
+  .question-card {
+    background: var(--aws-card);
+    border: 1px solid var(--aws-border);
+    border-radius: 12px;
+    padding: 28px 24px 24px;
+  }
+  .question-tag {
+    font-size: 11px;
+    color: var(--aws-muted);
+    font-weight: 500;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .question-tag .multi-badge {
+    background: rgba(255,153,0,0.15);
+    color: var(--aws-orange);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .question-text { font-size: 15px; font-weight: 600; line-height: 1.55; color: var(--aws-text); margin-bottom: 22px; }
+
+  .options-list { display: flex; flex-direction: column; gap: 9px; }
+  .option-btn {
+    background: var(--aws-mid);
+    border: 1px solid var(--aws-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--aws-text);
+    font-size: 13px;
+    line-height: 1.45;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .option-btn .opt-key {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--aws-muted);
+    flex-shrink: 0;
+    width: 18px;
+    padding-top: 1px;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--aws-orange); background: #223348; }
+  .option-btn.selected { border-color: var(--aws-orange); background: rgba(255,153,0,0.1); }
+  .option-btn.selected .opt-key { color: var(--aws-orange); }
+  .option-btn.correct { border-color: var(--correct); background: var(--correct-bg); color: #fff; }
+  .option-btn.correct .opt-key { color: var(--correct); }
+  .option-btn.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+  .option-btn.wrong .opt-key { color: var(--wrong); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--correct-bg); border: 1px solid rgba(46,204,113,0.3); color: #6EDCA0; }
+  .feedback-box.wrong { background: var(--wrong-bg); border: 1px solid rgba(231,76,60,0.3); color: #F0897E; }
+
+  .quiz-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .btn-next {
+    background: var(--aws-orange);
+    color: var(--aws-dark);
+    border: none;
+    border-radius: 8px;
+    padding: 11px 28px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    display: none;
+    transition: opacity .15s;
+  }
+  .btn-next:hover { opacity: .88; }
+  .btn-check {
+    background: transparent;
+    color: var(--aws-orange);
+    border: 1px solid var(--aws-orange);
+    border-radius: 8px;
+    padding: 11px 28px;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background .15s, color .15s;
+  }
+  .btn-check:hover { background: var(--aws-orange); color: var(--aws-dark); }
+  .btn-check:disabled { opacity: .4; cursor: default; }
+
+  #screen-result { max-width: 520px; width: 100%; display: none; flex-direction: column; align-items: center; text-align: center; gap: 20px; }
+  .result-circle {
+    width: 120px; height: 120px; border-radius: 50%;
+    border: 4px solid var(--aws-orange);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--aws-card);
+  }
+  .result-pct { font-family: 'Space Mono', monospace; font-size: 28px; font-weight: 700; color: var(--aws-orange); line-height: 1; }
+  .result-label { font-size: 11px; color: var(--aws-muted); margin-top: 4px; }
+  .result-title { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; color: var(--aws-text); }
+  .result-sub { font-size: 13px; color: var(--aws-muted); }
+  .result-stats {
+    display: flex; gap: 24px;
+    background: var(--aws-card); border: 1px solid var(--aws-border); border-radius: 10px; padding: 18px 28px;
+  }
+  .stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .stat-val { font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; }
+  .stat-val.green { color: var(--correct); }
+  .stat-val.red { color: var(--wrong); }
+  .stat-lbl { font-size: 12px; color: var(--aws-muted); }
+  .result-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn-restart {
+    background: var(--aws-orange); color: var(--aws-dark); border: none; border-radius: 8px;
+    padding: 12px 28px; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px;
+    cursor: pointer; letter-spacing: 0.04em; transition: opacity .15s;
+  }
+  .btn-restart:hover { opacity: .88; }
+  .btn-home {
+    background: transparent; color: var(--aws-muted); border: 1px solid var(--aws-border); border-radius: 8px;
+    padding: 12px 28px; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px;
+    cursor: pointer; letter-spacing: 0.04em; transition: border-color .15s, color .15s;
+  }
+  .btn-home:hover { border-color: var(--aws-muted); color: var(--aws-text); }
+
+  footer { text-align: center; padding: 16px; font-size: 11px; color: var(--aws-border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">AWS</div>
+  <div>
+    <h1>AWS Academy Data Engineering <span class="sub">Knowledge Check</span></h1>
+  </div>
+</header>
+
+<main>
+  <div id="screen-home">
+    <p class="home-title">Selecione um módulo</p>
+    <p class="home-sub">Escolha um módulo específico ou pratique com todas as questões.</p>
+    <div class="module-grid" id="module-grid"></div>
+    <button class="btn-all" onclick="startQuiz('all')">▶ Todos os módulos — modo aleatório</button>
+  </div>
+
+  <div id="screen-quiz">
+    <div class="quiz-meta">
+      <span class="quiz-module-label" id="quiz-module-label"></span>
+      <span class="quiz-progress-text" id="quiz-progress-text"></span>
+      <span class="quiz-score-badge" id="quiz-score-badge">0 pts</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="question-card">
+      <div class="question-tag" id="question-tag"></div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options-list" id="options-list"></div>
+      <div class="feedback-box" id="feedback-box"></div>
+    </div>
+    <div class="quiz-actions">
+      <button class="btn-check" id="btn-check" onclick="checkAnswer()" disabled>Confirmar</button>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()" style="display:none">Próxima →</button>
+    </div>
+  </div>
+
+  <div id="screen-result">
+    <div class="result-circle">
+      <span class="result-pct" id="res-pct">0%</span>
+      <span class="result-label">acertos</span>
+    </div>
+    <div class="result-title" id="res-title">Resultado</div>
+    <div class="result-sub" id="res-sub"></div>
+    <div class="result-stats">
+      <div class="stat"><span class="stat-val green" id="res-correct">0</span><span class="stat-lbl">Corretas</span></div>
+      <div class="stat"><span class="stat-val red" id="res-wrong">0</span><span class="stat-lbl">Erradas</span></div>
+      <div class="stat"><span class="stat-val" id="res-total">0</span><span class="stat-lbl">Total</span></div>
+    </div>
+    <div class="result-btns">
+      <button class="btn-restart" onclick="restartQuiz()">↺ Repetir</button>
+      <button class="btn-home" onclick="goHome()">← Módulos</button>
+    </div>
+  </div>
+</main>
+
+<footer>AWS Academy Data Engineering · Compilado de flashcards públicos · Para fins de estudo</footer>
+
+<script>
+const MODULES = [
+  {
+    id: 2,
+    name: "Organizações Orientadas a Dados",
+    questions: [
+      {
+        q: "Um cientista de dados escreve um programa que aplica lógica baseada em regras a dados de perfil de clientes para determinar quais clientes tendem a responder a um anúncio. Como você classificaria esse tipo de análise?",
+        opts: ["Machine learning (ML)", "Inteligência artificial (IA)", "Analytics tradicional", "Analytics preventivo"],
+        correct: [2],
+        exp: "Analytics tradicional usa lógica de programação e ferramentas para fazer predições a partir de dados — sem aprendizado de máquina."
+      },
+      {
+        q: "Qual afirmação descreve um fator-chave para projetar uma infraestrutura eficaz de tomada de decisão?",
+        opts: [
+          "Focar na coleta de dados e construir um pipeline que sirva para todos os tipos de analytics da organização.",
+          "Impedir que os dados sejam transformados enquanto percorrem o pipeline.",
+          "Começar pelo problema de negócio a ser resolvido e depois construir o pipeline adequado para esse caso de uso.",
+          "Todo pipeline de dados deve seguir o mesmo padrão sequencial de tarefas."
+        ],
+        correct: [2],
+        exp: "A infraestrutura deve ser construída a partir do problema de negócio — não o contrário."
+      },
+      {
+        q: "Qual afirmação descreve como os dados são processados ao longo de um pipeline?",
+        opts: [
+          "O processamento será quase sempre iterativo.",
+          "A etapa de ingestão pode ser iterativa, mas após o armazenamento as iterações raramente ocorrem.",
+          "O processamento quase nunca deve ser iterativo.",
+          "Após a ingestão das fontes selecionadas, iterações envolvendo novas fontes dificilmente ocorrem."
+        ],
+        correct: [0],
+        exp: "O processo será quase sempre iterativo — você começa com uma hipótese e experimenta para ver para onde ela leva."
+      },
+      {
+        q: "Quais afirmações são VERDADEIRAS sobre como os dados podem ser tratados ao percorrer um pipeline? (Selecione DUAS.)",
+        opts: [
+          "Os dados podem precisar ser limpos ou normalizados.",
+          "Os dados serão transformados apenas uma vez, durante a fase de ingestão.",
+          "Os dados podem precisar ser enriquecidos com fontes adicionais.",
+          "Todos os dados devem percorrer todas as etapas de forma sequencial, sem exceção."
+        ],
+        correct: [0, 2],
+        multi: true,
+        exp: "Os dados podem precisar de limpeza/normalização e enriquecimento com fontes adicionais ao longo do pipeline."
+      },
+      {
+        q: "Um cliente quer criar um pipeline que realiza ingestão de dados em streaming. Qual afirmação descreve uma consideração para esse tipo de pipeline?",
+        opts: [
+          "O pipeline deve ser projetado para lidar com ingestão contínua de dados.",
+          "Pipelines de streaming sempre exigem uma fase de processamento em batch após a ingestão.",
+          "Os dados em um pipeline de streaming são sempre estruturados.",
+          "Pipelines de streaming não requerem armazenamento em nenhum momento."
+        ],
+        correct: [0],
+        exp: "Pipelines de streaming devem ser projetados para ingestão contínua de dados em tempo real."
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: "Os Elementos dos Dados",
+    questions: [
+      {
+        q: "Qual característica dos dados descreve o quão preciso, exato e confiável o dado é?",
+        opts: ["Volume", "Velocity (Velocidade)", "Variety (Variedade)", "Veracity (Veracidade)"],
+        correct: [3],
+        exp: "Veracity (Veracidade) descreve a precisão, acurácia e confiabilidade dos dados."
+      },
+      {
+        q: "Quais afirmações descrevem volume e velocity em um pipeline de dados? (Selecione DUAS.)",
+        opts: [
+          "Volume refere-se à quantidade de dados que um pipeline deve processar.",
+          "Velocity refere-se ao número de formatos de dados no pipeline.",
+          "Velocity refere-se à velocidade com que os dados fluem pelo pipeline.",
+          "Volume refere-se à precisão dos dados."
+        ],
+        correct: [0, 2],
+        multi: true,
+        exp: "Volume = quantidade de dados; Velocity = velocidade com que os dados fluem."
+      },
+      {
+        q: "Qual é o fator de replicação padrão de um bloco no HDFS?",
+        opts: ["1", "2", "3", "5"],
+        correct: [2],
+        exp: "O HDFS replica cada bloco 3 vezes por padrão para garantir tolerância a falhas."
+      },
+      {
+        q: "Qual é um exemplo de dado não estruturado?",
+        opts: [
+          "Linhas e colunas em um banco de dados relacional",
+          "Arquivos CSV com schema definido",
+          "Arquivos de imagem e texto livre",
+          "JSON com schema fixo"
+        ],
+        correct: [2],
+        exp: "Imagens e arquivos de texto livre não possuem estrutura predefinida — são dados não estruturados."
+      },
+      {
+        q: "Qual afirmação descreve melhor o papel do cientista de dados no processamento de dados em um pipeline?",
+        opts: [
+          "O cientista de dados constrói e mantém a infraestrutura do pipeline.",
+          "O cientista de dados trabalha com os dados dentro do pipeline.",
+          "O cientista de dados é responsável apenas pelo armazenamento dos dados.",
+          "O cientista de dados gerencia as políticas de segurança do pipeline."
+        ],
+        correct: [1],
+        exp: "O cientista de dados trabalha com os dados dentro do pipeline — modelagem, análise e geração de insights."
+      },
+      {
+        q: "O que é MapReduce?",
+        opts: [
+          "Um serviço de armazenamento em nuvem",
+          "Uma linguagem de consulta de banco de dados",
+          "Um modelo de programação distribuída",
+          "Uma ferramenta de visualização de dados"
+        ],
+        correct: [2],
+        exp: "MapReduce é um modelo de programação distribuída para processar grandes volumes de dados em paralelo."
+      }
+    ]
+  },
+  {
+    id: 4,
+    name: "Princípios e Padrões de Design",
+    questions: [
+      {
+        q: "Qual afirmação descreve como as arquiteturas de dados evoluíram de 1970 até o presente?",
+        opts: [
+          "Os data stores foram ficando mais simples ao longo do tempo para reduzir custos.",
+          "Os data stores evoluíram para atender às crescentes demandas de volume, variedade e velocidade dos dados.",
+          "As arquiteturas de dados permaneceram praticamente inalteradas desde os anos 1980.",
+          "Os data stores migraram exclusivamente para soluções on-premises."
+        ],
+        correct: [1],
+        exp: "As arquiteturas evoluíram para atender às crescentes demandas de volume, variedade e velocidade dos dados."
+      },
+      {
+        q: "Qual é o papel do Amazon Redshift na arquitetura moderna de dados da AWS?",
+        opts: [
+          "O Amazon Redshift é um serviço de armazenamento de data lake.",
+          "O Amazon Redshift fornece ingestão de streaming em tempo real.",
+          "O Amazon Redshift fornece um serviço de data warehouse totalmente gerenciado.",
+          "O Amazon Redshift é usado para orquestração de ETL."
+        ],
+        correct: [2],
+        exp: "O Amazon Redshift é o serviço de data warehouse gerenciado da AWS na arquitetura moderna."
+      },
+      {
+        q: "Qual(is) tipo(s) de movimentação de dados a arquitetura moderna de dados deve suportar?",
+        opts: [
+          "Apenas movimentação inside-out.",
+          "Apenas movimentação outside-in.",
+          "Tanto inside-out quanto outside-in, além de movimentação direta entre data stores especializados.",
+          "Apenas movimentação em batch entre data warehouses."
+        ],
+        correct: [2],
+        exp: "A arquitetura moderna deve suportar movimentação inside-out, outside-in e diretamente entre data stores especializados."
+      },
+      {
+        q: "Qual é o papel do AWS Glue na arquitetura moderna de dados da AWS?",
+        opts: [
+          "Fornecer computação serverless para aplicações web.",
+          "Facilitar a movimentação e transformação de dados entre data stores.",
+          "Armazenar dados brutos em um data lake.",
+          "Monitorar e alertar sobre falhas no pipeline de dados."
+        ],
+        correct: [1],
+        exp: "AWS Glue facilita a movimentação e transformação de dados entre diferentes data stores (ETL/ELT)."
+      },
+      {
+        q: "Em qual seção do AWS Well-Architected Framework um engenheiro de dados consultaria as melhores práticas de arquitetura de dados para workloads de analytics?",
+        opts: [
+          "Pilar de Segurança (Security pillar)",
+          "Pilar de Confiabilidade (Reliability pillar)",
+          "Seção de Cenários do Data Analytics Lens",
+          "Pilar de Excelência Operacional (Operational Excellence pillar)"
+        ],
+        correct: [2],
+        exp: "O Data Analytics Lens do AWS Well-Architected Framework contém as boas práticas específicas para workloads de analytics."
+      }
+    ]
+  },
+  {
+    id: 5,
+    name: "Segurança e Escalabilidade do Pipeline",
+    questions: [
+      {
+        q: "Qual serviço um engenheiro de dados deve usar para auditar chamadas de API e rastrear a atividade de usuários em seu ambiente AWS?",
+        opts: ["Amazon CloudWatch", "AWS Config", "AWS CloudTrail", "AWS Shield"],
+        correct: [2],
+        exp: "AWS CloudTrail registra todas as chamadas de API e atividades de usuários para auditoria e conformidade."
+      },
+      {
+        q: "Um engenheiro de dados quer controlar o acesso à infraestrutura do workload. Quais boas práticas de segurança ele deve implementar? (Selecione TRÊS.)",
+        opts: [
+          "Monitorar mudanças na infraestrutura e atividades dos usuários.",
+          "Prevenir acessos não intencionais.",
+          "Implementar políticas de least privilege (privilégio mínimo).",
+          "Conceder acesso de administrador a todos os usuários para simplificar a gestão."
+        ],
+        correct: [0, 1, 2],
+        multi: true,
+        exp: "Monitorar mudanças, prevenir acesso não intencional e aplicar least privilege são as três boas práticas fundamentais."
+      },
+      {
+        q: "Quais afirmações são VERDADEIRAS sobre escalabilidade horizontal e vertical? (Selecione DUAS.)",
+        opts: [
+          "Fazer upgrade para um tipo de instância Amazon EC2 maior é um exemplo de escalabilidade vertical.",
+          "Adicionar mais instâncias Amazon EC2 ao pool de recursos é um exemplo de escalabilidade vertical.",
+          "Adicionar mais instâncias Amazon EC2 ao pool de recursos é um exemplo de escalabilidade horizontal.",
+          "A escalabilidade vertical não requer tempo de inatividade."
+        ],
+        correct: [0, 2],
+        multi: true,
+        exp: "Escalabilidade vertical = upgrade de instância (scale up). Escalabilidade horizontal = adicionar mais instâncias (scale out)."
+      },
+      {
+        q: "Um administrador de sistema quer criar alarmes que enviem notificações quando o limiar de utilização de CPU das instâncias Amazon EC2 for ultrapassado. Qual serviço AWS atende essa necessidade?",
+        opts: ["AWS CloudTrail", "Amazon CloudWatch", "AWS Config", "Apenas Amazon SNS"],
+        correct: [1],
+        exp: "Amazon CloudWatch monitora métricas de recursos e pode criar alarmes com ações automáticas baseadas em limiares."
+      },
+      {
+        q: "Um engenheiro de dados quer gerenciar centralmente a criptografia de dados em todos os serviços AWS. Qual serviço permite isso?",
+        opts: ["AWS IAM", "AWS Secrets Manager", "AWS Key Management Service (KMS)", "Amazon Macie"],
+        correct: [2],
+        exp: "AWS KMS permite criar, controlar e gerenciar centralmente as chaves de criptografia usadas em todos os serviços AWS."
+      },
+      {
+        q: "Qual é a ordem correta das tarefas na etapa de estruturação de dados (data structuring)?",
+        opts: [
+          "Parsear o arquivo-fonte, mapear campos, organizar o armazenamento e gerenciar o tamanho do arquivo.",
+          "Organizar o armazenamento, parsear o arquivo-fonte, mapear campos e gerenciar o tamanho do arquivo.",
+          "Mapear campos, organizar o armazenamento, parsear o arquivo-fonte e gerenciar o tamanho do arquivo.",
+          "Gerenciar o tamanho do arquivo, organizar o armazenamento, mapear campos e parsear o arquivo-fonte."
+        ],
+        correct: [1],
+        exp: "A ordem correta é: organizar o armazenamento → parsear o arquivo → mapear campos → gerenciar tamanho de arquivo."
+      }
+    ]
+  },
+  {
+    id: 6,
+    name: "Ingestão e Preparação de Dados",
+    questions: [
+      {
+        q: "Um engenheiro de dados está construindo um pipeline para ingerir dados não estruturados e semiestruturados. Um cientista de dados vai explorar os dados para uso potencial em uma solução de ML. Qual abordagem de ingestão é mais adequada?",
+        opts: [
+          "Usar abordagem ETL e transformar os dados antes de carregá-los.",
+          "Usar abordagem ELT e carregar os dados quase brutos em um data lake no S3.",
+          "Usar apenas ingestão em batch, independentemente do tipo de dado.",
+          "Usar um banco de dados relacional para todos os dados não estruturados."
+        ],
+        correct: [1],
+        exp: "ELT carrega os dados quase brutos no data lake (S3), preservando a flexibilidade para o cientista de dados explorar os dados."
+      },
+      {
+        q: "Qual afirmação descreve melhor o conceito de data wrangling?",
+        opts: [
+          "Data wrangling é o processo de visualizar dados para usuários de negócio.",
+          "Data wrangling é um conjunto de etapas para transformar grandes quantidades de dados de múltiplas fontes em um dataset útil.",
+          "Data wrangling se refere apenas à limpeza de dados.",
+          "Data wrangling é o processo de ingerir dados em streaming em tempo real."
+        ],
+        correct: [1],
+        exp: "Data wrangling abrange todo o processo de transformação de dados brutos de múltiplas fontes em um dataset utilizável."
+      },
+      {
+        q: "Um analista de negócio solicita a adição de uma nova fonte de dados ao pipeline para alimentar relatórios de tendências de interações com clientes. Qual tarefa de descoberta de dados (data discovery) o engenheiro deve realizar primeiro?",
+        opts: [
+          "Imediatamente ingerir a fonte de dados no pipeline.",
+          "Construir um novo job ETL para a fonte de dados.",
+          "Consultar a fonte para verificar se ela fornece dados relacionados às interações com clientes.",
+          "Transformar os dados para que correspondam ao schema existente."
+        ],
+        correct: [2],
+        exp: "A descoberta de dados começa consultando a fonte para verificar se ela contém os dados relevantes para o caso de uso."
+      },
+      {
+        q: "Qual tarefa pode ser realizada como parte da etapa de estruturação de dados (data structuring) no processo de data wrangling?",
+        opts: [
+          "Remover registros duplicados do dataset.",
+          "Adicionar dados externos para enriquecer o dataset existente.",
+          "Mapear dados de um arquivo-fonte para um formato compatível com as fontes existentes e o pipeline.",
+          "Publicar os dados para consumidores downstream."
+        ],
+        correct: [2],
+        exp: "Data structuring inclui o mapeamento de campos da fonte para o formato esperado no destino."
+      },
+      {
+        q: "Qual opção descreve uma tarefa que um engenheiro de dados provavelmente realizaria durante a limpeza de dados (data cleaning)?",
+        opts: [
+          "Adicionar dados de geolocalização aos registros de clientes.",
+          "Modificar o formato de um campo de data para estar em conformidade com o formato do data store de destino.",
+          "Executar uma consulta exploratória para descobrir uma nova fonte de dados.",
+          "Publicar os dados limpos em uma ferramenta de BI."
+        ],
+        correct: [1],
+        exp: "Corrigir formatos de campos (como datas) para conformidade com o data store de destino é uma tarefa típica de data cleaning."
+      },
+      {
+        q: "Qual afirmação sobre a etapa de validação de dados (data validating) é verdadeira?",
+        opts: [
+          "A validação de dados é realizada apenas uma vez, ao final do pipeline.",
+          "A validação de dados é completamente separada da limpeza de dados, sem qualquer sobreposição.",
+          "A etapa de validação de dados compartilha algumas semelhanças com a etapa de limpeza de dados.",
+          "A validação de dados verifica apenas valores ausentes."
+        ],
+        correct: [2],
+        exp: "A validação de dados compartilha características com a limpeza — ambas verificam qualidade e conformidade dos dados."
+      }
+    ]
+  },
+  {
+    id: 7,
+    name: "Ingestão em Batch ou em Stream",
+    questions: [
+      {
+        q: "Uma empresa de pesquisa médica possui um equipamento de sequenciamento de RNA que armazena resultados em um file store na rede local (on-premises). A equipe de ciência de dados quer ingerir esses resultados em um pipeline de ML. Como devem fazer isso?",
+        opts: [
+          "Usar Amazon Kinesis para transmitir dados diretamente do equipamento.",
+          "Usar AWS DataSync para transferir dados do file store on-premises para um bucket Amazon S3.",
+          "Fazer upload manual dos arquivos para o S3 semanalmente.",
+          "Usar AWS Direct Connect para transmitir dados em tempo real."
+        ],
+        correct: [1],
+        exp: "AWS DataSync é o serviço ideal para transferir dados de file stores on-premises para o S3 de forma eficiente e automatizada."
+      },
+      {
+        q: "O time de desenvolvimento ETL tem um novo desenvolvedor que precisa criar jobs de processamento ETL. Como ele pode usar o AWS Glue para começar rapidamente?",
+        opts: [
+          "Escrever scripts PySpark do zero usando o AWS SDK.",
+          "Usar o AWS Glue Studio para construir o pipeline visualmente.",
+          "Usar o Amazon EMR para criar o primeiro job ETL.",
+          "Implantar uma função Lambda para cada etapa de transformação."
+        ],
+        correct: [1],
+        exp: "AWS Glue Studio oferece uma interface visual drag-and-drop que permite criar jobs ETL com pouco código."
+      },
+      {
+        q: "Um engenheiro de dados ingeriu uma nova fonte de dados JSON em um data lake no S3. Um AWS Glue Data Catalog mantém os metadados. Qual recurso do AWS Glue exige o mínimo de código para que o cientista de dados explore os dados facilmente?",
+        opts: [
+          "Escrever um script Python personalizado para registrar o schema.",
+          "Usar AWS Glue Bookmarks.",
+          "Executar um AWS Glue crawler no bucket S3.",
+          "Criar manualmente uma tabela no Glue Data Catalog."
+        ],
+        correct: [2],
+        exp: "Um AWS Glue Crawler escaneia automaticamente o S3, infere o schema e registra as tabelas no Data Catalog sem código manual."
+      },
+      {
+        q: "Um job do AWS Glue está agendado para rodar todas as noites e alimentar relatórios de vendas, mas os relatórios não foram atualizados nos últimos 2 dias. Qual é um bom primeiro passo para diagnosticar o problema?",
+        opts: [
+          "Deletar e recriar o job do Glue.",
+          "Verificar as permissões do bucket S3.",
+          "Revisar os dados no Amazon CloudWatch e nos insights de execução do job do AWS Glue.",
+          "Aumentar a capacidade de DPU do job do Glue."
+        ],
+        correct: [2],
+        exp: "Amazon CloudWatch e o Glue Job Run Insights fornecem logs detalhados que ajudam a identificar falhas rapidamente."
+      },
+      {
+        q: "Qual serviço AWS é utilizado para ingestão de dados em streaming em tempo real em larga escala?",
+        opts: ["AWS Glue", "Amazon Kinesis Data Streams", "AWS DataSync", "Amazon SQS"],
+        correct: [1],
+        exp: "Amazon Kinesis Data Streams é o serviço gerenciado para ingestão de dados em streaming em tempo real na AWS."
+      }
+    ]
+  },
+  {
+    id: 8,
+    name: "Armazenamento e Organização de Dados",
+    questions: [
+      {
+        q: "Um engenheiro de dados precisa de uma solução que armazene tanto dados estruturados quanto não estruturados. Qual opção atende essa necessidade?",
+        opts: ["Data warehouse", "Banco de dados relacional", "Data lake", "Banco de dados de grafo"],
+        correct: [2],
+        exp: "Data lakes armazenam dados estruturados, semiestruturados e não estruturados no formato bruto (schema-on-read)."
+      },
+      {
+        q: "Uma organização está preocupada com o aumento de fraudes e quer construir grafos de fraude. Qual serviço pode ajudar?",
+        opts: ["Amazon DynamoDB", "Amazon Aurora", "Amazon Neptune", "Amazon Keyspaces"],
+        correct: [2],
+        exp: "Amazon Neptune é o serviço de banco de dados de grafo gerenciado da AWS, ideal para modelar relações complexas como redes de fraude."
+      },
+      {
+        q: "Um engenheiro de dados precisa hospedar um novo banco de dados Microsoft SQL Server na AWS. Qual serviço ele pode usar?",
+        opts: ["Amazon DynamoDB", "Amazon Redshift", "Amazon RDS for SQL Server", "Amazon Keyspaces"],
+        correct: [2],
+        exp: "Amazon RDS suporta Microsoft SQL Server como engine gerenciada, simplificando provisionamento e manutenção."
+      },
+      {
+        q: "Quais características descrevem um data warehouse? (Selecione TRÊS.)",
+        opts: [
+          "Oferece resultados de consulta mais rápidos, mas usa armazenamento de maior custo do que um data lake.",
+          "Armazena dados relacionais de sistemas transacionais e aplicações de linha de negócio.",
+          "É projetado antes da implementação (schema on write).",
+          "Armazena dados brutos e não processados em qualquer formato."
+        ],
+        correct: [0, 1, 2],
+        multi: true,
+        exp: "Data warehouses têm: consultas rápidas (custo de storage maior), dados relacionais estruturados, e schema-on-write."
+      },
+      {
+        q: "Um engenheiro de dados quer criar um data warehouse na AWS para necessidades de Business Intelligence (BI). Qual serviço usar?",
+        opts: ["Amazon S3", "Amazon Neptune", "Amazon DynamoDB", "Amazon Redshift"],
+        correct: [3],
+        exp: "Amazon Redshift é o data warehouse gerenciado e petabyte-scale da AWS, otimizado para workloads analíticos."
+      },
+      {
+        q: "Um engenheiro de dados quer criar rapidamente um data lake seguro com controle de acesso granular. Qual serviço oferece isso com o mínimo de esforço?",
+        opts: ["Apenas Amazon S3", "Apenas AWS Glue", "AWS Lake Formation", "Amazon Athena"],
+        correct: [2],
+        exp: "AWS Lake Formation simplifica a criação de data lakes seguros com controle de acesso granular em poucos passos."
+      }
+    ]
+  },
+  {
+    id: 9,
+    name: "Processamento de Big Data",
+    questions: [
+      {
+        q: "Qual ferramenta é um mecanismo de consulta SQL open-source, in-memory, que prioriza consultas mais rápidas?",
+        opts: ["Apache Hive", "Apache Pig", "Presto", "Apache HBase"],
+        correct: [2],
+        exp: "Presto é um query engine open-source in-memory que executa consultas SQL interativas com alta velocidade."
+      },
+      {
+        q: "Um engenheiro de dados está considerando o framework Presto. Quais são benefícios de escolhê-lo? (Selecione DUAS.)",
+        opts: [
+          "O Presto se integra com Apache Hudi.",
+          "O Presto fornece treinamento de modelos de ML nativo.",
+          "O Presto executa consultas interativas in-memory, resultando em tempos de resposta mais rápidos.",
+          "O Presto substitui o Amazon Redshift em todos os workloads."
+        ],
+        correct: [0, 2],
+        multi: true,
+        exp: "Presto se integra com Apache Hudi e executa queries in-memory, proporcionando respostas mais rápidas para análise interativa."
+      },
+      {
+        q: "Uma empresa está avaliando migrar workloads Apache Hadoop on-premises para o Amazon EMR. Qual é um benefício-chave?",
+        opts: [
+          "O EMR usa menos armazenamento do que o Hadoop on-premises.",
+          "O EMR oferece provisionamento mais rápido e maior capacidade de cluster do que a maioria das infraestruturas on-premises.",
+          "O EMR converte automaticamente jobs Hadoop em Spark.",
+          "O EMR elimina a necessidade de qualquer framework de processamento de dados."
+        ],
+        correct: [1],
+        exp: "Amazon EMR oferece provisionamento mais rápido e capacidade de cluster maior do que a maioria das infraestruturas on-premises."
+      },
+      {
+        q: "Ao iniciar um cluster EMR, como é tratado o acesso aos nós core e task com as configurações padrão?",
+        opts: [
+          "Todos os nós são acessíveis publicamente por padrão.",
+          "O acesso externo aos nós core e task não é permitido; o acesso é permitido apenas pelo nó principal.",
+          "Os nós core e task podem ser acessados via SSH de qualquer IP.",
+          "O acesso requer configuração de VPN por padrão."
+        ],
+        correct: [1],
+        exp: "Por padrão, os nós core e task não permitem acesso externo direto — o acesso é feito apenas através do nó principal."
+      },
+      {
+        q: "Quais são os tipos de nó de um cluster Amazon EMR?",
+        opts: [
+          "Nós primário, secundário e terciário.",
+          "Nós master, worker e edge.",
+          "Nós Primary (principal), Core e Task.",
+          "Nós líder, seguidor e observador."
+        ],
+        correct: [2],
+        exp: "Os três tipos de nó do Amazon EMR são: Primary (nó principal), Core (armazenamento e processamento) e Task (só processamento)."
+      },
+      {
+        q: "Um engenheiro de dados está planejando um projeto de ML com algoritmos iterativos de múltiplos estágios. Qual framework seria mais adequado?",
+        opts: ["Apache Hadoop MapReduce", "Apache Spark", "Presto", "AWS Glue"],
+        correct: [1],
+        exp: "Apache Spark é otimizado para algoritmos iterativos de ML graças ao processamento in-memory — muito mais rápido que MapReduce."
+      }
+    ]
+  },
+  {
+    id: 10,
+    name: "Consulta e Análise de Dados",
+    questions: [
+      {
+        q: "Um cientista de dados em uma startup quer iniciar um projeto de ML, mas não possui engenheiro de dados nem experiência em infraestrutura. Qual abordagem o ajudaria a começar?",
+        opts: [
+          "Construir uma plataforma de ML personalizada usando instâncias EC2.",
+          "Usar os recursos do Amazon SageMaker para desenvolver o modelo.",
+          "Usar o AWS Glue para treinar o modelo.",
+          "Implantar modelos usando funções AWS Lambda."
+        ],
+        correct: [1],
+        exp: "Amazon SageMaker oferece um ambiente gerenciado completo para desenvolvimento de ML sem necessidade de infraestrutura especializada."
+      },
+      {
+        q: "Um analista de negócio quer usar um arquivo CSV para testar uma hipótese sobre previsão de resultados. Qual abordagem simplifica esse trabalho?",
+        opts: [
+          "Usar o Amazon SageMaker Studio para treinamento de modelos personalizado.",
+          "Usar o Amazon QuickSight para visualização de dados.",
+          "Usar o Amazon SageMaker Canvas.",
+          "Usar o Amazon Athena para consultar o CSV."
+        ],
+        correct: [2],
+        exp: "Amazon SageMaker Canvas é uma interface no-code que permite a analistas de negócio criar modelos de ML a partir de arquivos como CSV."
+      },
+      {
+        q: "Um cientista de dados de uma empresa de saúde está construindo um modelo para prever hipertensão. O dataset inclui os campos idade, peso, nível_atividade e fumante. Qual afirmação descreve corretamente como esses dados se encaixam no modelo de ML?",
+        opts: [
+          "Todos os campos são rótulos (labels).",
+          "Todos os campos são features.",
+          "Idade, peso e nível_atividade são features; fumante é o rótulo (label).",
+          "Fumante é uma feature; idade, peso e nível_atividade são rótulos."
+        ],
+        correct: [2],
+        exp: "Features são as variáveis de entrada (idade, peso, nível_atividade). O label (rótulo/alvo) seria a probabilidade de hipertensão."
+      },
+      {
+        q: "Qual afirmação sobre o ciclo de vida de ML reflete as atribuições típicas de cada papel?",
+        opts: [
+          "O cientista de dados constrói e mantém os pipelines de dados.",
+          "O engenheiro de dados treina e implanta modelos de ML.",
+          "O engenheiro de dados é focado principalmente em coleta, armazenamento e gerenciamento de pipelines de dados.",
+          "Ambos os papéis são intercambiáveis em todos os projetos de ML."
+        ],
+        correct: [2],
+        exp: "O engenheiro de dados foca em coleta, armazenamento e gerenciamento de pipelines; o cientista de dados foca no desenvolvimento de modelos."
+      },
+      {
+        q: "Qual serviço AWS permite consultar dados armazenados no Amazon S3 usando SQL padrão, sem gerenciar infraestrutura?",
+        opts: ["Amazon Redshift", "Amazon EMR", "Amazon Athena", "AWS Glue"],
+        correct: [2],
+        exp: "Amazon Athena é serverless — permite executar queries SQL diretamente no S3 sem provisionar ou gerenciar servidores."
+      }
+    ]
+  },
+  {
+    id: 11,
+    name: "Visualização de Dados",
+    questions: [
+      {
+        q: "Qual serviço ou recurso permite que usuários façam perguntas em linguagem natural sobre seus dados e recebam respostas com visualizações relevantes?",
+        opts: ["Amazon Redshift ML", "Amazon QuickSight Q", "Amazon Kendra", "Amazon Comprehend"],
+        correct: [1],
+        exp: "Amazon QuickSight Q usa PLN para responder perguntas em linguagem natural sobre dados e gerar visualizações automaticamente."
+      },
+      {
+        q: "Um consumidor de dados quer visualizar produtos digitais comprados por clientes em vários países e identificar rapidamente tendências e outliers. Qual tipo de visualização ajudaria?",
+        opts: ["Gráfico de barras", "Gráfico de pizza", "Mapa de calor / mapa geográfico", "Gráfico de linhas"],
+        correct: [2],
+        exp: "Mapas de calor e mapas geográficos são ideais para identificar padrões, tendências e outliers em dados distribuídos por regiões."
+      },
+      {
+        q: "Um analista de negócio quer compartilhar uma visualização com membros da equipe. Qual é a melhor prática para definir os níveis de acesso?",
+        opts: [
+          "Compartilhar com toda a organização por padrão.",
+          "Restringir o acesso com base na função do usuário (RBAC).",
+          "Fornecer acesso de administrador a todos os membros da equipe.",
+          "Permitir acesso apenas para gestores."
+        ],
+        correct: [1],
+        exp: "Restringir acesso baseado em função (RBAC — Role-Based Access Control) é a melhor prática para controle de acesso a dashboards."
+      },
+      {
+        q: "Um gerente de marketing precisa de insights pontuais sobre negócios fechados em vários códigos postais. Qual serviço é mais custo-eficiente para consultar agregados de vendas diárias?",
+        opts: ["Amazon Redshift", "Amazon EMR", "Amazon QuickSight", "Amazon RDS"],
+        correct: [2],
+        exp: "Amazon QuickSight com precificação por sessão é a opção mais custo-eficiente para análises pontuais sem infraestrutura dedicada."
+      },
+      {
+        q: "Em tempo real, um engenheiro de dados precisa analisar e visualizar um grande volume de dados em streaming de logs de usuários privados. Qual combinação de serviços atenderia melhor?",
+        opts: [
+          "Amazon S3 + Amazon QuickSight",
+          "Amazon Kinesis Data Streams + Amazon OpenSearch Service (com OpenSearch Dashboards)",
+          "AWS Glue + Amazon Redshift",
+          "Amazon DynamoDB + Amazon QuickSight"
+        ],
+        correct: [1],
+        exp: "Kinesis ingere o stream em tempo real; OpenSearch Service + Dashboards permite análise e visualização de logs em tempo real."
+      }
+    ]
+  },
+  {
+    id: 12,
+    name: "Automatização do Pipeline de Dados",
+    questions: [
+      {
+        q: "Qual é o termo para a combinação de filosofias culturais, práticas e ferramentas que aumenta a capacidade de uma organização de entregar aplicações e serviços com alta velocidade?",
+        opts: ["Agile", "DevOps", "Scrum", "Lean"],
+        correct: [1],
+        exp: "DevOps combina cultura, práticas e ferramentas para aumentar a velocidade de entrega de aplicações e serviços."
+      },
+      {
+        q: "Um administrador quer ser notificado quando o limiar de utilização de CPU das instâncias Amazon EC2 for ultrapassado. Qual serviço AWS atende esse requisito?",
+        opts: ["AWS CloudTrail", "AWS Config", "Amazon CloudWatch", "Apenas Amazon SNS"],
+        correct: [2],
+        exp: "Amazon CloudWatch monitora métricas de EC2 e permite criar alarmes que disparam notificações via SNS ao ultrapassar limiares."
+      },
+      {
+        q: "O AWS Step Functions possui diferentes estados de fluxo (flow states) para direcionar e controlar o workflow. Qual opção NÃO é um flow state válido?",
+        opts: ["Task", "Choice", "Initialize", "Succeed"],
+        correct: [2],
+        exp: "Os flow states do Step Functions são: Task, Choice, Wait, Succeed, Fail, Parallel e Map. 'Initialize' não é um flow state válido."
+      },
+      {
+        q: "Continuous Delivery tende a ter uma intervenção manual (checkpoint) antes da etapa de deploy. Continuous Deployment não. Verdadeiro ou Falso?",
+        opts: ["Verdadeiro", "Falso"],
+        correct: [0],
+        exp: "Verdade. Continuous Delivery requer aprovação manual antes do deploy em produção; Continuous Deployment faz o deploy automaticamente."
+      },
+      {
+        q: "Um engenheiro de dados quer implementar o serviço mais custo-eficiente para coordenar múltiplas funções serverless em workflows. Qual serviço usar?",
+        opts: ["Apenas AWS Lambda", "Amazon SQS", "AWS Step Functions", "Amazon EventBridge"],
+        correct: [2],
+        exp: "AWS Step Functions é projetado para orquestrar funções serverless em workflows complexos com custo-eficiência."
+      },
+      {
+        q: "No AWS Step Functions, qual estado de fluxo encerra com sucesso a execução de uma state machine?",
+        opts: ["Task", "Wait", "Fail", "Succeed"],
+        correct: [3],
+        exp: "O estado 'Succeed' encerra com sucesso a execução de uma state machine. O estado 'Fail' a encerra com erro."
+      }
+    ]
+  },
+  {
+    id: 99,
+    name: "Avaliação Final (Course Assessment)",
+    questions: [
+      {
+        q: "Quais aspectos compõem a estratégia de três pilares da arquitetura moderna de dados da AWS? (Selecione TRÊS.)",
+        opts: ["Unify (Unificar)", "Modernize (Modernizar)", "Innovate (Inovar)", "Automate (Automatizar)"],
+        correct: [0, 1, 2],
+        multi: true,
+        exp: "A estratégia de três pilares é: Unify (unificar), Modernize (modernizar) e Innovate (inovar)."
+      },
+      {
+        q: "Qual cenário descreve um desafio de velocity (velocidade) em um pipeline de dados?",
+        opts: [
+          "Um banco de dados possui registros de clientes duplicados.",
+          "Dados de clickstream de milhões de usuários acessando o site simultaneamente sobrecarregam a camada de ingestão.",
+          "Dados de múltiplas fontes têm formatos de data inconsistentes.",
+          "Um data lake armazena petabytes de dados históricos."
+        ],
+        correct: [1],
+        exp: "Um desafio de velocity ocorre quando a velocidade de chegada dos dados excede a capacidade de ingestão do sistema."
+      },
+      {
+        q: "Qual serviço AWS poderia ajudar um engenheiro de dados a pesquisar e analisar dados de log?",
+        opts: ["Amazon RDS", "Amazon OpenSearch Service", "AWS Glue", "Amazon Kinesis"],
+        correct: [1],
+        exp: "Amazon OpenSearch Service é otimizado para pesquisa full-text e análise de logs em tempo real."
+      },
+      {
+        q: "O que significa a sigla ELT?",
+        opts: [
+          "Export, Load, Transform (Exportar, Carregar, Transformar)",
+          "Extract, Load, Transform (Extrair, Carregar, Transformar)",
+          "Extract, Link, Transfer (Extrair, Vincular, Transferir)",
+          "Export, Link, Transfer (Exportar, Vincular, Transferir)"
+        ],
+        correct: [1],
+        exp: "ELT = Extract (extrai), Load (carrega no destino), Transform (transforma no destino) — diferente do ETL tradicional."
+      },
+      {
+        q: "Uma empresa possui um grande volume de dados altamente curados que servem como a versão central da verdade para a organização. Qual tipo de data store se encaixa melhor?",
+        opts: ["Data lake", "Data warehouse", "Banco de dados operacional", "Document store"],
+        correct: [1],
+        exp: "Data warehouses armazenam dados altamente curados e estruturados que representam a 'single source of truth' da organização."
+      },
+      {
+        q: "Qual tipo de banco de dados é projetado para armazenar relacionamentos entre entidades (nós e arestas)?",
+        opts: [
+          "Banco de dados relacional",
+          "Banco de dados chave-valor (key-value)",
+          "Banco de dados de grafo",
+          "Banco de dados de séries temporais"
+        ],
+        correct: [2],
+        exp: "Bancos de dados de grafo (como Amazon Neptune) armazenam entidades como nós e seus relacionamentos como arestas."
+      },
+      {
+        q: "Um engenheiro de dados está planejando um projeto de ML com algoritmos iterativos de múltiplos estágios. Qual framework seria mais adequado?",
+        opts: ["Apache Hadoop MapReduce", "Apache Spark", "Presto", "AWS Glue"],
+        correct: [1],
+        exp: "Apache Spark é ideal para algoritmos ML iterativos graças ao processamento in-memory, sendo muito mais eficiente que MapReduce."
+      },
+      {
+        q: "Qual serviço ou recurso permite que usuários façam perguntas em linguagem natural sobre dados e recebam respostas com visualizações relevantes?",
+        opts: ["Amazon Kendra", "Amazon Comprehend", "Amazon QuickSight Q", "Amazon Lex"],
+        correct: [2],
+        exp: "Amazon QuickSight Q usa inteligência artificial para responder perguntas em linguagem natural e gerar visualizações automaticamente."
+      },
+      {
+        q: "Um engenheiro de dados quer o serviço mais custo-eficiente para coordenar múltiplas funções serverless em workflows. Qual usar?",
+        opts: ["Amazon SQS", "AWS Step Functions", "Apenas AWS Lambda", "Amazon EventBridge Scheduler"],
+        correct: [1],
+        exp: "AWS Step Functions orquestra funções Lambda e outros serviços em workflows visuais, com pagamento apenas pela execução."
+      },
+      {
+        q: "Qual serviço AWS é utilizado para gerenciar centralmente as chaves de criptografia de dados em todos os serviços AWS?",
+        opts: ["AWS Secrets Manager", "AWS IAM", "AWS Key Management Service (KMS)", "AWS Certificate Manager"],
+        correct: [2],
+        exp: "AWS KMS é o serviço centralizado para criação, controle e auditoria de chaves de criptografia em todos os serviços AWS."
+      }
+    ]
+  }
+];
+
+// ── STATE ──
+let currentQuestions = [], currentIndex = 0, score = 0;
+let selectedAnswers = [], answered = false, currentModuleId = null;
+
+// ── INIT ──
+function init() {
+  const grid = document.getElementById('module-grid');
+  MODULES.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'module-card';
+    card.onclick = () => startQuiz(m.id);
+    card.innerHTML = `
+      <div class="module-num">MÓDULO ${m.id === 99 ? 'FINAL' : m.id}</div>
+      <div class="module-name">${m.name}</div>
+      <div class="module-count">${m.questions.length} questões</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function startQuiz(moduleId) {
+  currentModuleId = moduleId;
+  if (moduleId === 'all') {
+    currentQuestions = MODULES.flatMap(m => m.questions.map(q => ({...q, moduleId: m.id, moduleName: m.name})));
+    shuffle(currentQuestions);
+  } else {
+    const mod = MODULES.find(m => m.id === moduleId);
+    currentQuestions = mod.questions.map(q => ({...q, moduleId: mod.id, moduleName: mod.name}));
+  }
+  currentIndex = 0; score = 0;
+  show('quiz');
+  loadQuestion();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+// ── QUESTION ──
+function loadQuestion() {
+  answered = false; selectedAnswers = [];
+  const q = currentQuestions[currentIndex];
+  const total = currentQuestions.length;
+  const optKeys = ['A','B','C','D','E'];
+
+  const modLabel = currentModuleId === 'all'
+    ? `MÓD. ${q.moduleId} · ${q.moduleName}`
+    : `MÓDULO ${q.moduleId === 99 ? 'FINAL' : q.moduleId} · ${q.moduleName}`;
+  document.getElementById('quiz-module-label').textContent = modLabel;
+  document.getElementById('quiz-progress-text').textContent = `${currentIndex + 1} / ${total}`;
+  document.getElementById('quiz-score-badge').textContent = `${score} pts`;
+  document.getElementById('progress-fill').style.width = `${(currentIndex / total) * 100}%`;
+
+  document.getElementById('question-tag').innerHTML =
+    `Questão ${currentIndex + 1}` + (q.multi ? ` <span class="multi-badge">MÚLTIPLA ESCOLHA</span>` : '');
+  document.getElementById('question-text').textContent = q.q;
+
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.index = i;
+    btn.onclick = () => selectOption(i);
+    btn.innerHTML = `<span class="opt-key">${optKeys[i]}</span><span>${opt}</span>`;
+    list.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box'; fb.innerHTML = '';
+
+  document.getElementById('btn-check').disabled = true;
+  document.getElementById('btn-check').style.display = 'block';
+  document.getElementById('btn-next').style.display = 'none';
+}
+
+function selectOption(index) {
+  if (answered) return;
+  const q = currentQuestions[currentIndex];
+  const btns = document.querySelectorAll('.option-btn');
+  if (q.multi) {
+    const pos = selectedAnswers.indexOf(index);
+    if (pos === -1) { selectedAnswers.push(index); btns[index].classList.add('selected'); }
+    else { selectedAnswers.splice(pos, 1); btns[index].classList.remove('selected'); }
+  } else {
+    selectedAnswers = [index];
+    btns.forEach(b => b.classList.remove('selected'));
+    btns[index].classList.add('selected');
+  }
+  document.getElementById('btn-check').disabled = selectedAnswers.length === 0;
+}
+
+function checkAnswer() {
+  if (answered) return;
+  answered = true;
+  const q = currentQuestions[currentIndex];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const correct = new Set(q.correct);
+  const selected = new Set(selectedAnswers);
+  const isCorrect = [...correct].every(i => selected.has(i)) && [...selected].every(i => correct.has(i));
+
+  btns.forEach(b => {
+    const i = parseInt(b.dataset.index);
+    b.classList.remove('selected');
+    if (correct.has(i)) b.classList.add('correct');
+    else if (selected.has(i)) b.classList.add('wrong');
+  });
+
+  if (isCorrect) score++;
+  document.getElementById('quiz-score-badge').textContent = `${score} pts`;
+
+  const fb = document.getElementById('feedback-box');
+  fb.className = `feedback-box show ${isCorrect ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `<strong>${isCorrect ? '✓ Correto!' : '✗ Incorreto.'}</strong> ${q.exp}`;
+
+  document.getElementById('btn-check').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'block';
+  document.getElementById('btn-next').textContent = currentIndex < currentQuestions.length - 1 ? 'Próxima →' : 'Ver resultado →';
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) showResult();
+  else loadQuestion();
+}
+
+// ── RESULT ──
+function showResult() {
+  const total = currentQuestions.length;
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-wrong').textContent = total - score;
+  document.getElementById('res-total').textContent = total;
+
+  let title, sub;
+  if (pct >= 90) { title = 'Excelente! 🚀'; sub = 'Domínio completo do conteúdo.'; }
+  else if (pct >= 70) { title = 'Muito bom! ✅'; sub = 'Revise os pontos que errou.'; }
+  else if (pct >= 50) { title = 'Em progresso 📚'; sub = 'Vale rever os módulos com mais atenção.'; }
+  else { title = 'Continue praticando 💪'; sub = 'Revise o material e tente novamente.'; }
+
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent = sub;
+  show('result');
+  document.getElementById('progress-fill').style.width = '100%';
+}
+
+function restartQuiz() { startQuiz(currentModuleId); }
+function goHome() { show('home'); }
+
+// ── UTIL ──
+function show(screen) {
+  document.getElementById('screen-home').style.display = screen === 'home' ? 'block' : 'none';
+  document.getElementById('screen-quiz').style.display = screen === 'quiz' ? 'flex' : 'none';
+  document.getElementById('screen-result').style.display = screen === 'result' ? 'flex' : 'none';
+}
+
+init();
+</script>
+</body>
+</html>
